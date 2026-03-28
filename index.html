@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>zCloud Post-Launch Evaluation — UX Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Karla:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0a0c10;
+  --bg-secondary: #111318;
+  --bg-card: #161921;
+  --bg-elevated: #1c2029;
+  --text-primary: #e8eaed;
+  --text-secondary: #9aa0ad;
+  --text-muted: #5f6575;
+  --accent: #4d8df7;
+  --accent-glow: rgba(77, 141, 247, 0.15);
+  --accent-warm: #f0a45d;
+  --accent-green: #5bc4a0;
+  --accent-rose: #e06b8d;
+  --border: rgba(255,255,255,0.06);
+  --border-accent: rgba(77, 141, 247, 0.25);
+  --radius: 8px;
+  --radius-sm: 4px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+body {
+  font-family: 'Karla', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-weight: 300;
+}
+
+/* ===== SELECTION ===== */
+::selection {
+  background: var(--accent);
+  color: white;
+}
+
+/* ===== NAV ===== */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 0.75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(16px);
+  background: rgba(10, 12, 16, 0.85);
+  border-bottom: 1px solid var(--border);
+  transition: transform 0.3s ease;
+}
+
+nav.hidden { transform: translateY(-100%); }
+
+.nav-brand {
+  font-family: 'Karla', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav-brand span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover { color: var(--text-primary); }
+.nav-links a:hover::after { width: 100%; }
+.nav-links a.active { color: var(--accent); }
+.nav-links a.active::after { width: 100%; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  z-index: 101;
+  transition: width 0.1s linear;
+}
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  padding: 6rem 2rem 4rem;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 45%, rgba(77, 141, 247, 0.05) 0%, transparent 70%);
+  z-index: 0;
+}
+
+.hero-grid { display: none; }
+
+.hero-content { position: relative; z-index: 1; max-width: 860px; }
+
+.hero-tag {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.2s forwards;
+}
+
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.25rem;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.4s forwards;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.hero-desc {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.75;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.6s forwards;
+}
+
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.8s forwards;
+}
+
+.hero-meta-item {
+  text-align: center;
+}
+
+.hero-meta-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.hero-meta-value {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 1.2s forwards;
+}
+
+.scroll-cue .line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--text-muted), transparent);
+  animation: scrollLine 2s ease infinite;
+}
+
+/* ===== SECTIONS ===== */
+section {
+  padding: 4.5rem 2rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.section-label::before { display: none; }
+
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.5rem;
+}
+
+.section-body {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  max-width: 640px;
+  line-height: 1.8;
+  font-weight: 300;
+}
+
+.section-body p + p { margin-top: 1rem; }
+
+/* ===== CALLOUT / BIG QUOTE ===== */
+.big-question {
+  position: relative;
+  padding: 2rem 2.5rem;
+  margin: 2.5rem 0;
+  border-left: 2px solid var(--accent);
+  background: transparent;
+}
+
+.big-question::before { display: none; }
+
+.big-question blockquote {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--text-primary);
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.big-question .quotemark { display: none; }
+
+/* ===== APPROACH CARDS ===== */
+.approach-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.approach-card {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: transparent;
+  border: 1px solid var(--border);
+  transition: border-color 0.3s;
+  cursor: default;
+}
+
+.approach-card:hover {
+  border-color: var(--border-accent);
+}
+
+.approach-card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.approach-card h3 {
+  font-family: 'Karla', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+}
+
+.approach-card p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* ===== PROCESS TIMELINE ===== */
+.timeline {
+  position: relative;
+  margin-top: 3rem;
+  padding-left: 3rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 3rem;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.6s ease;
+}
+
+.timeline-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -2.15rem;
+  top: 0.5rem;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: none;
+  background: var(--text-muted);
+  z-index: 1;
+}
+
+.timeline-item:nth-child(2) .timeline-dot { background: var(--accent-green); }
+.timeline-item:nth-child(3) .timeline-dot { background: var(--accent-warm); }
+.timeline-item:nth-child(4) .timeline-dot { background: var(--accent-rose); }
+
+.timeline-step {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.timeline-item:nth-child(2) .timeline-step { color: var(--accent-green); }
+.timeline-item:nth-child(3) .timeline-step { color: var(--accent-warm); }
+.timeline-item:nth-child(4) .timeline-step { color: var(--accent-rose); }
+
+.timeline-title {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+.timeline-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 580px;
+  font-weight: 300;
+}
+
+.timeline-image {
+  margin-top: 1.25rem;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.timeline-image:hover { border-color: var(--border-accent); }
+
+.timeline-image img {
+  width: 100%;
+  display: block;
+  opacity: 0.9;
+  transition: opacity 0.3s;
+}
+
+.timeline-image:hover img { opacity: 1; }
+
+/* ===== FINDINGS ===== */
+#findings {
+  padding-top: 4rem;
+}
+
+.findings-intro {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  max-width: 640px;
+  line-height: 1.75;
+  margin-bottom: 2.5rem;
+  font-weight: 300;
+}
+
+/* Segment Tabs */
+.segment-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.seg-tab {
+  flex: 1;
+  padding: 1rem 1rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: 'Karla', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  text-align: center;
+}
+
+.seg-tab::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  transition: background 0.3s;
+}
+
+.seg-tab:hover { color: var(--text-secondary); }
+
+.seg-tab.active { color: var(--text-primary); }
+.seg-tab[data-seg="1"].active::after { background: var(--accent); }
+.seg-tab[data-seg="2"].active::after { background: var(--accent-warm); }
+.seg-tab[data-seg="3"].active::after { background: var(--accent-rose); }
+
+.seg-tab .seg-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  display: block;
+  margin-bottom: 0.2rem;
+  opacity: 0.5;
+}
+
+/* Segment Panels */
+.segment-panels {
+  position: relative;
+  min-height: 320px;
+}
+
+.segment-panel {
+  display: none;
+  padding: 2rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  animation: fadeIn 0.4s ease;
+}
+
+.segment-panel.active { display: block; }
+
+.segment-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.segment-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.segment-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.3rem;
+  margin-bottom: 0.25rem;
+}
+
+.segment-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 300;
+}
+
+.segment-motivations {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.motivation-item {
+  padding: 1rem;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.motivation-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.motivation-value {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+.motivation-importance {
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.importance-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.importance-dot.must { background: var(--accent-rose); }
+.importance-dot.nice { background: rgba(240, 164, 93, 0.4); }
+
+.importance-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* ===== JOURNEY ===== */
+.journey-container {
+  margin-top: 3rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.journey-track {
+  display: flex;
+  gap: 0;
+  min-width: 800px;
+}
+
+.journey-stage {
+  flex: 1;
+  padding: 1.25rem;
+  position: relative;
+  border-right: 1px solid var(--border);
+  transition: background 0.3s;
+}
+
+.journey-stage:last-child { border-right: none; }
+
+.journey-stage:hover { background: var(--bg-secondary); }
+
+.journey-stage-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.journey-stage-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+.journey-sentiment {
+  margin-top: 0.75rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.journey-sentiment-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+/* ===== IMPACT SECTION ===== */
+.impact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.impact-card {
+  padding: 1.75rem;
+  border-radius: var(--radius);
+  background: transparent;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.impact-card:hover {
+  border-color: var(--border-accent);
+}
+
+.impact-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+}
+
+.impact-card:nth-child(1)::before { background: var(--accent); }
+.impact-card:nth-child(2)::before { background: var(--accent-warm); }
+
+.impact-card h3 {
+  font-family: 'Karla', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.75rem;
+}
+
+.impact-card p {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* ===== IMAGE GALLERY ===== */
+.gallery-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+}
+
+.gallery-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin: 3rem 0;
+}
+
+.gallery-item {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  transition: border-color 0.3s;
+  cursor: pointer;
+}
+
+.gallery-item:hover {
+  border-color: var(--border-accent);
+}
+
+.gallery-item img {
+  width: 100%;
+  display: block;
+  transition: opacity 0.3s;
+}
+
+.gallery-item:hover img { opacity: 0.95; }
+
+.gallery-caption {
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+/* ===== LIGHTBOX ===== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.lightbox.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.lightbox img {
+  max-width: 90vw;
+  max-height: 85vh;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.lightbox-close:hover { background: rgba(255,255,255,0.15); }
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+}
+
+footer p {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+
+footer .author {
+  font-family: 'Karla', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+/* ===== SCROLL ANIMATIONS ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ===== KEYFRAMES ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  50.01% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ===== DIVIDER ===== */
+.section-divider {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.section-divider hr {
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .approach-grid { grid-template-columns: 1fr; }
+  .impact-grid { grid-template-columns: 1fr; }
+  .segment-motivations { grid-template-columns: 1fr; }
+  .segment-tabs { flex-direction: column; }
+  .hero-meta { gap: 1.5rem; }
+  .big-question { padding: 2rem; }
+  section { padding: 4rem 1.5rem; }
+  .segment-panel { padding: 1.25rem; }
+  section { padding: 3rem 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-brand"><span>z</span>Cloud</div>
+  <ul class="nav-links">
+    <li><a href="#context" class="nav-link">Context</a></li>
+    <li><a href="#approach" class="nav-link">Approach</a></li>
+    <li><a href="#execution" class="nav-link">Execution</a></li>
+    <li><a href="#findings" class="nav-link">Findings</a></li>
+    <li><a href="#impact" class="nav-link">Impact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">UX Research Case Study</div>
+    <h1>zCloud Post-Launch <em>Evaluation</em></h1>
+    <p class="hero-desc">Understanding who pays for Zalo's cloud storage — and why — through qualitative research that reshaped the product's direction.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Product</div>
+        <div class="hero-meta-value">zCloud by Zalo</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Role</div>
+        <div class="hero-meta-value">UX Researcher</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Method</div>
+        <div class="hero-meta-value">Qualitative Interviews</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Year</div>
+        <div class="hero-meta-value">2024</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- PRODUCT PREVIEW -->
+<section id="product-preview">
+  <div class="gallery-stack reveal">
+    <div class="gallery-item" onclick="openLightbox(this)">
+      <img src="images/zcloud-hero.png" alt="zCloud landing page">
+      <div class="gallery-caption">zCloud product landing page</div>
+    </div>
+    <div class="gallery-item" onclick="openLightbox(this)">
+      <img src="images/zcloud-features.png" alt="zCloud features">
+      <div class="gallery-caption">Core value propositions</div>
+    </div>
+    <div class="gallery-item" onclick="openLightbox(this)">
+      <img src="images/zcloud-screens.png" alt="zCloud mobile screens">
+      <div class="gallery-caption">In-app subscription flow</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- CONTEXT -->
+<section id="context">
+  <div class="section-label reveal">01 — Context</div>
+  <h2 class="section-title reveal reveal-delay-1">A product launch with<br>unanswered questions</h2>
+  <div class="section-body reveal reveal-delay-2">
+    <p>zCloud is Zalo's cloud storage solution, designed to help users upgrade their storage capacity and free up space on their personal devices. In February 2024, zCloud launched its first subscription sale.</p>
+    <p>Before this study, Product and Design were unclear about who the paying users were and, more importantly, <strong>why they paid</strong> for zCloud. While some demographic and behavioural data were available, they did not tell the complete story.</p>
+    <p>In a vague manner, the teams knew that users who subscribed had exceeded their free storage limit and needed more capacity, but they remained uncertain about who these users were in practice and how they engaged with zCloud in their daily lives.</p>
+  </div>
+
+  <div class="big-question reveal reveal-delay-3">
+    <span class="quotemark">"</span>
+    <blockquote>Who are the paying users, and what motivated them to subscribe?</blockquote>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- APPROACH -->
+<section id="approach">
+  <div class="section-label reveal">02 — Approach</div>
+  <h2 class="section-title reveal reveal-delay-1">Qualitative depth over<br>quantitative breadth</h2>
+  <div class="section-body reveal reveal-delay-2">
+    <p>Understanding the "who" and "why" behind feature subscription is crucial for developing effective retention strategies and advancing product personalisation. To tackle the challenge, I designed a qualitative study centered around user interviews, conducted both online and offline.</p>
+  </div>
+
+  <div class="approach-grid">
+    <div class="approach-card reveal">
+      <div class="approach-card-icon" style="background: var(--accent-glow); color: var(--accent);">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h3>User Segmentation</h3>
+      <p>Map out distinct user groups based on motivations, behaviours, and needs — moving beyond simple demographics.</p>
+    </div>
+    <div class="approach-card reveal reveal-delay-1">
+      <div class="approach-card-icon" style="background: rgba(91, 196, 160, 0.12); color: var(--accent-green);">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <h3>Journey Mapping</h3>
+      <p>Trace the full user journey from awareness to retention, identifying both positive touchpoints and friction bottlenecks.</p>
+    </div>
+    <div class="approach-card reveal reveal-delay-2">
+      <div class="approach-card-icon" style="background: rgba(240, 164, 93, 0.12); color: var(--accent-warm);">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <h3>Gap Analysis</h3>
+      <p>Uncover mismatches between expected and actual product value, usability issues, and unmet needs.</p>
+    </div>
+    <div class="approach-card reveal reveal-delay-3">
+      <div class="approach-card-icon" style="background: rgba(224, 107, 141, 0.12); color: var(--accent-rose);">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <h3>Recommendations</h3>
+      <p>Product improvements (what to fix) and product strategy (what to build next), tailored for different stakeholders.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- EXECUTION -->
+<section id="execution">
+  <div class="section-label reveal">03 — Execution</div>
+  <h2 class="section-title reveal reveal-delay-1">From brainstorm to<br>actionable insights</h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-step">Step 01</div>
+      <div class="timeline-title">Brainstorming</div>
+      <div class="timeline-desc">Began by anticipating the research output, identifying the information needed to complete the project successfully — mapping expected outcomes across user segments, journeys, product-user gaps, and strategic recommendations.</div>
+      <div class="timeline-image" onclick="openLightbox(this)">
+        <img src="images/brainstorm.png" alt="Expected outcomes mind map">
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-step">Step 02</div>
+      <div class="timeline-title">Designing Study Materials</div>
+      <div class="timeline-desc">Prepared the necessary materials, including a recruitment survey and interview flow. Participants were selected based on usage data (storage size, file types, subscription plans) and demographic data such as occupations.</div>
+      <div class="gallery-row" style="margin-top: 1.25rem;">
+        <div class="gallery-item" onclick="openLightbox(this)">
+          <img src="images/questionnaire.png" alt="Recruitment questionnaire">
+          <div class="gallery-caption">Recruitment survey</div>
+        </div>
+        <div class="gallery-item" onclick="openLightbox(this)">
+          <img src="images/interview-flow.png" alt="Interview flow">
+          <div class="gallery-caption">Interview flow map</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-step">Step 03</div>
+      <div class="timeline-title">Survey & Interviews</div>
+      <div class="timeline-desc">Designed and sent out a short survey to users to screen for suitable participants. Contacted users via phone numbers provided in the survey and invited them for in-depth interviews, conducted both online and offline.</div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-step">Step 04</div>
+      <div class="timeline-title">Analysis & Reporting</div>
+      <div class="timeline-desc">The study mapped out two critical findings: a motivational and behavioral segmentation of subscribers into three groups, and the bottlenecks on their user journey. Reports were tailored for different audiences — detailed UX for Product & Design, strategic recommendations for senior management.</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- FINDINGS -->
+<section id="findings">
+  <div class="section-label reveal">04 — Key Findings</div>
+  <h2 class="section-title reveal reveal-delay-1">Three distinct buyer personas<br>emerged from the data</h2>
+  <p class="findings-intro reveal reveal-delay-2">Rather than being homogeneous, zCloud subscribers consisted of three groups with fundamentally different motivations and pain points — each requiring a distinct product approach.</p>
+
+  <!-- Segment Tabs -->
+  <div class="segment-tabs reveal reveal-delay-3">
+    <button class="seg-tab active" data-seg="1" onclick="switchSegment(1)">
+      <span class="seg-num">01</span>The Convenience Buyer
+    </button>
+    <button class="seg-tab" data-seg="2" onclick="switchSegment(2)">
+      <span class="seg-num">02</span>The Warehouse Buyer
+    </button>
+    <button class="seg-tab" data-seg="3" onclick="switchSegment(3)">
+      <span class="seg-num">03</span>The Assurance Buyer
+    </button>
+  </div>
+
+  <div class="segment-panels">
+    <!-- Panel 1 -->
+    <div class="segment-panel active" id="seg-panel-1">
+      <div class="segment-header">
+        <div class="segment-icon" style="background: var(--accent-glow); color: var(--accent);">
+          <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div>
+          <div class="segment-name">The Convenience Buyer</div>
+          <div class="segment-subtitle">Motivated by quick, effortless access to stored Zalo data for daily reuse.</div>
+        </div>
+      </div>
+      <div class="segment-motivations">
+        <div class="motivation-item">
+          <div class="motivation-label">Long-term storage & retrieval</div>
+          <div class="motivation-value">Store Zalo data for reuse in daily activities</div>
+          <div class="motivation-importance"><div class="importance-dot must"></div><span class="importance-label">Must-have</span></div>
+        </div>
+        <div class="motivation-item">
+          <div class="motivation-label">Free up local device</div>
+          <div class="motivation-value">Release Zalo storage space on personal device</div>
+          <div class="motivation-importance"><div class="importance-dot nice"></div><span class="importance-label">Nice-to-have</span></div>
+        </div>
+        <div class="motivation-item">
+          <div class="motivation-label">Back up on device switch</div>
+          <div class="motivation-value">Restore full data when switching devices</div>
+          <div class="motivation-importance"><div class="importance-dot nice"></div><span class="importance-label">Nice-to-have</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2 -->
+    <div class="segment-panel" id="seg-panel-2">
+      <div class="segment-header">
+        <div class="segment-icon" style="background: rgba(240, 164, 93, 0.12); color: var(--accent-warm);">
+          <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><polyline points="16 21 16 3 8 3 8 21"/></svg>
+        </div>
+        <div>
+          <div class="segment-name">The Warehouse Buyer</div>
+          <div class="segment-subtitle">Driven primarily by freeing up device storage space consumed by Zalo.</div>
+        </div>
+      </div>
+      <div class="segment-motivations">
+        <div class="motivation-item">
+          <div class="motivation-label">Long-term storage & retrieval</div>
+          <div class="motivation-value">Store Zalo data for reuse in daily activities</div>
+          <div class="motivation-importance"><div class="importance-dot nice"></div><span class="importance-label">Nice-to-have</span></div>
+        </div>
+        <div class="motivation-item">
+          <div class="motivation-label">Free up local device</div>
+          <div class="motivation-value">Release Zalo storage space on personal device</div>
+          <div class="motivation-importance"><div class="importance-dot must"></div><span class="importance-label">Must-have</span></div>
+        </div>
+        <div class="motivation-item">
+          <div class="motivation-label">Back up on device switch</div>
+          <div class="motivation-value">Restore full data when switching devices</div>
+          <div class="motivation-importance"><div class="importance-dot nice"></div><span class="importance-label">Nice-to-have</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3 -->
+    <div class="segment-panel" id="seg-panel-3">
+      <div class="segment-header">
+        <div class="segment-icon" style="background: rgba(224, 107, 141, 0.12); color: var(--accent-rose);">
+          <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="segment-name">The Assurance Buyer</div>
+          <div class="segment-subtitle">Purchases as insurance — ensuring data is safely backed up for device transitions.</div>
+        </div>
+      </div>
+      <div class="segment-motivations">
+        <div class="motivation-item">
+          <div class="motivation-label">Long-term storage & retrieval</div>
+          <div class="motivation-value">Store Zalo data for reuse in daily activities</div>
+          <div class="motivation-importance"><div class="importance-dot nice"></div><span class="importance-label">Nice-to-have</span></div>
+        </div>
+        <div class="motivation-item">
+          <div class="motivation-label">Free up local device</div>
+          <div class="motivation-value">Release Zalo storage space on personal device</div>
+          <div class="motivation-importance"><div class="importance-dot nice"></div><span class="importance-label">Nice-to-have</span></div>
+        </div>
+        <div class="motivation-item">
+          <div class="motivation-label">Back up on device switch</div>
+          <div class="motivation-value">Restore full data when switching devices</div>
+          <div class="motivation-importance"><div class="importance-dot must"></div><span class="importance-label">Must-have</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Journey -->
+  <h3 class="section-title reveal" style="margin-top: 4rem; font-size: 1.6rem;">User Journey Bottlenecks</h3>
+  <p class="findings-intro reveal reveal-delay-1">The study traced the complete purchase journey, identifying friction at each stage.</p>
+
+  <div class="journey-container reveal reveal-delay-2">
+    <div class="journey-track">
+      <div class="journey-stage">
+        <div class="journey-stage-name">Aware</div>
+        <div class="journey-stage-desc">Users discover zCloud through prompts when choosing to buy or through Zalo's storage cleanup flows.</div>
+        <div class="journey-sentiment"><div class="journey-sentiment-fill" style="width:70%; background: var(--accent-green);"></div></div>
+      </div>
+      <div class="journey-stage">
+        <div class="journey-stage-name">Consider</div>
+        <div class="journey-stage-desc">Users lack clarity about what zCloud does differently. FAQ and information architecture cause confusion.</div>
+        <div class="journey-sentiment"><div class="journey-sentiment-fill" style="width:45%; background: var(--accent-warm);"></div></div>
+      </div>
+      <div class="journey-stage">
+        <div class="journey-stage-name">Purchase</div>
+        <div class="journey-stage-desc">Buying flow works well. Most users complete purchase quickly via in-app prompts.</div>
+        <div class="journey-sentiment"><div class="journey-sentiment-fill" style="width:80%; background: var(--accent-green);"></div></div>
+      </div>
+      <div class="journey-stage">
+        <div class="journey-stage-name">Migrate</div>
+        <div class="journey-stage-desc">Data migration transparency increases user frustration. Lengthy, visible process causes anxiety.</div>
+        <div class="journey-sentiment"><div class="journey-sentiment-fill" style="width:25%; background: var(--accent-rose);"></div></div>
+      </div>
+      <div class="journey-stage">
+        <div class="journey-stage-name">Use</div>
+        <div class="journey-stage-desc">zCloud works in background. Users engage mainly through Zalo chat, retrieving stored files on demand.</div>
+        <div class="journey-sentiment"><div class="journey-sentiment-fill" style="width:65%; background: var(--accent-green);"></div></div>
+      </div>
+      <div class="journey-stage">
+        <div class="journey-stage-name">Retain</div>
+        <div class="journey-stage-desc">Users who see clear value renew. Others remain uncertain about ongoing worth of subscription.</div>
+        <div class="journey-sentiment"><div class="journey-sentiment-fill" style="width:50%; background: var(--accent-warm);"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="section-label reveal">05 — Impact</div>
+  <h2 class="section-title reveal reveal-delay-1">Research that changed<br>the product's trajectory</h2>
+  <div class="section-body reveal reveal-delay-2">
+    <p>The zCloud project went beyond accomplishing its initial task. The study generated crucial insights that improved cross-team understanding of the users zCloud was serving.</p>
+  </div>
+
+  <div class="impact-grid">
+    <div class="impact-card reveal">
+      <h3>User Segmentation Unlocked Personalisation</h3>
+      <p>Rather than treating subscribers as a monolith, the three-segment model helped teams develop the product in greater depth and think more deliberately about diversifying features to serve different user groups. Each segment received tailored product considerations.</p>
+    </div>
+    <div class="impact-card reveal reveal-delay-1">
+      <h3>Assumptions Challenged, Design Adjusted</h3>
+      <p>The study challenged key assumptions underlying the feature's design. A decision to make data migration fully transparent was found to <em>increase</em> user frustration. Teams made immediate design adjustments — simplifying and partially hiding the migration process to reduce cognitive load.</p>
+    </div>
+  </div>
+
+  <!-- Original findings visuals -->
+  <div class="gallery-row" style="margin-top: 3rem;">
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="images/segments.png" alt="Three buyer segments">
+      <div class="gallery-caption">Motivational segmentation — 3 buyer personas</div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+      <img src="images/journey.png" alt="User journey map">
+      <div class="gallery-caption">End-to-end user journey with bottlenecks</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="author">Ha Luu — UX Researcher</p>
+  <p>zCloud Post-Launch Evaluation, 2024</p>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+  <img id="lightboxImg" src="" alt="Enlarged view">
+</div>
+
+<script>
+// ===== SCROLL PROGRESS =====
+const progressBar = document.getElementById('progressBar');
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (scrollTop / docHeight) * 100;
+  progressBar.style.width = progress + '%';
+}
+
+// ===== NAV HIDE/SHOW =====
+let lastScroll = 0;
+const nav = document.getElementById('mainNav');
+function updateNav() {
+  const currentScroll = window.scrollY;
+  if (currentScroll > lastScroll && currentScroll > 100) {
+    nav.classList.add('hidden');
+  } else {
+    nav.classList.remove('hidden');
+  }
+  lastScroll = currentScroll;
+}
+
+// ===== ACTIVE NAV LINK =====
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+function updateActiveLink() {
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 200;
+    if (window.scrollY >= top) current = section.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+  });
+}
+
+// ===== SCROLL REVEAL =====
+const reveals = document.querySelectorAll('.reveal, .timeline-item');
+function checkReveal() {
+  reveals.forEach(el => {
+    const top = el.getBoundingClientRect().top;
+    const threshold = window.innerHeight * 0.88;
+    if (top < threshold) el.classList.add('visible');
+  });
+}
+
+// ===== COMBINED SCROLL HANDLER =====
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      updateProgress();
+      updateNav();
+      updateActiveLink();
+      checkReveal();
+      ticking = false;
+    });
+    ticking = true;
+  }
+});
+
+// Initial check
+checkReveal();
+
+// ===== SEGMENT TABS =====
+function switchSegment(n) {
+  document.querySelectorAll('.seg-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.segment-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.seg-tab[data-seg="${n}"]`).classList.add('active');
+  document.getElementById(`seg-panel-${n}`).classList.add('active');
+}
+
+// ===== LIGHTBOX =====
+function openLightbox(el) {
+  const img = el.querySelector('img') || el;
+  if (!img.src) return;
+  document.getElementById('lightboxImg').src = img.src;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// ===== SMOOTH SCROLL FOR NAV LINKS =====
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+
+</body>
+</html>
